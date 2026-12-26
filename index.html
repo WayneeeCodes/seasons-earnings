@@ -417,8 +417,10 @@ function celebrate(i){const first=earned(i)>0,n=streak(i);play("cash",first?1+Ma
 let shown=null,climb=0;
 function tally(v){const e=$("score"),a=shown;shown=v;cancelAnimationFrame(climb);if(a===null||a>=v||calm.matches){e.textContent=`${v} of 100`;return}const t0=performance.now(),go=t=>{const k=Math.min(1,(t-t0)/750);e.textContent=`${Math.round(a+(v-a)*k)} of 100`;if(k<1)climb=requestAnimationFrame(go)};climb=requestAnimationFrame(go);e.animate([{transform:"scale(1)"},{transform:"scale(1.35)",offset:.4},{transform:"scale(1)"}],{duration:750})}
 function present(){document.body.classList.add("wait");$("gift").hidden=false}
-let settled=0;
-async function settle(){if(settled)return;settled=1;const b=document.body.classList,land=document.querySelector("#welcome .land"),tall=$("welcome").offsetHeight>innerHeight+40;
+let settled=0,back=null; // back: the screen someone left off on, when they had already started
+async function settle(){if(settled)return;settled=1;try{localStorage.setItem("tucker-present","1")}catch{}
+ if(back){$("gift").classList.add("done");await wait(700);$("gift").hidden=true;const to=back;back=null;show(to);return}
+ const b=document.body.classList,land=document.querySelector("#welcome .land"),tall=$("welcome").offsetHeight>innerHeight+40;
  const fade=tall?land.animate([{opacity:1},{opacity:0}],{duration:800,fill:"forwards"}):null;$("gift").classList.add("done");b.add("arrive");await wait(900);b.remove("wait");fade?.cancel();await wait(500);b.remove("arrive");$("gift").hidden=true}
 $("gift").onclick=async()=>{const g=$("gift");if(g.dataset.open){if(Date.now()-g.dataset.open>1500)settle();return}
  g.dataset.open=Date.now();play("tune");if(calm.matches){settle();return}
@@ -444,7 +446,8 @@ addEventListener("keydown",e=>{if(S.screen!=="exam"||e.metaKey||e.ctrlKey||e.alt
 
 /* start where she left off */
 const good=d=>d&&["welcome","joke","setup","exam","result"].includes(d.screen)&&Array.isArray(d.ans)&&d.ans.length===10&&d.ans.every(Array.isArray)&&d.i>=0&&d.i<10;
-const start=d=>{let s=d?.s;if(!good(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(good(s))S=s;if(S.screen==="joke")S.screen="welcome";show(S.screen,false);if(S.screen==="welcome")present()};
+const start=d=>{let s=d?.s;if(!good(s))try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(good(s))S=s;if(S.screen==="joke")S.screen="welcome";let seen=false;try{seen=localStorage.getItem("tucker-present")==="1"}catch{}
+ if(S.screen!=="welcome"&&!seen){back=S.screen;show("welcome",false);S.screen=back;save();present()}else{show(S.screen,false);if(S.screen==="welcome")present()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:S}));hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
