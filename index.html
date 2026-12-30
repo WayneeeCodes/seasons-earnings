@@ -242,7 +242,7 @@ kbd{display:inline-block;background:#232a26;color:#fff;border-radius:6px;padding
    <li>Money the client pays is negative, so type the number and press +/-. Money the client receives is positive.</li>
    <li>Enter what you know, then press CPT and the key you are solving for. All payments happen at the end of each period.</li>
   </ol>
-  <p class="rule">Only your first answer earns points. If you miss, Professor Tucker plays you a short lesson, then you try again.</p>
+  <p class="rule">Only your first answer earns points. If you miss, you can watch Professor Tucker work it out in a short video, then try again.</p>
   <button id="begin">Start problem 1</button>
  </div>
 </section>
@@ -593,7 +593,7 @@ document.querySelectorAll(".land").forEach(s=>{let far="";for(let x=-10,i=0;x<14
  addEventListener("resize",size);size()}
 
 /* screens */
-function show(name,focus=true){clearTimeout(soon);S.screen=name;save();
+function show(name,focus=true){S.screen=name;save();
  for(const s of document.querySelectorAll("main>section"))s.hidden=s.id!==name;
  const serious=name==="setup"||name==="exam";document.body.className=serious?"serious":"festive";
  if(name==="exam")problem();if(name==="result")result();if(!serious)strings();snow(!serious);scrollTo(0,0);
@@ -609,11 +609,11 @@ function mark(){const i=S.i,q=Q[i],a=S.ans[i],ok=done(i);
  for(const b of $("choices").children){const k=+b.dataset.k;b.className="choice"+(a.includes(k)?k===q.r?" right":" wrong":ok?" dim":"");b.disabled=ok||a.includes(k)}
  progress();const f=$("feedback");
  if(!a.length){f.innerHTML="";return}
- if(!ok){f.innerHTML=`<span class="pen">Not yet</span><p>${q.w[a.at(-1)]}</p><button id="watch" class="plain">Watch the lesson</button>`;$("watch").onclick=()=>lesson(i,a.at(-1));return}
- f.innerHTML=`<span class="pen">${a.length===1?"+"+q.p:"There it is"}</span><p>${a.length===1?"":"That one is worth 0 points because only the first answer counts. "}${q.y}</p><h2>The keys</h2>${keyBlock(q.k)}<div class="acts"><button id="next">${i<9?"Next problem":"See my score"}</button><button id="watch" class="plain">Watch the lesson</button></div>`;$("watch").onclick=()=>lesson(i);
+ if(!ok){f.innerHTML=`<span class="pen">Not yet</span><p>${q.w[a.at(-1)]}</p><button id="watch">Watch the video</button>`;$("watch").onclick=()=>lesson(i,a.at(-1));return}
+ f.innerHTML=`<span class="pen">${a.length===1?"+"+q.p:"There it is"}</span><p>${a.length===1?"":"That one is worth 0 points because only the first answer counts. "}${q.y}</p><h2>The keys</h2>${keyBlock(q.k)}<div class="acts"><button id="next">${i<9?"Next problem":"See my score"}</button>${a.length>1?'<button id="watch" class="plain">Watch the video</button>':""}</div>`;if(a.length>1)$("watch").onclick=()=>lesson(i);
  $("next").onclick=()=>{$("pop")?.remove();if(S.i<9){S.i++;show("exam")}else{show("result");play("tune");if(!calm.matches)rain(total()>=90?64:total()>=70?36:12)}}}
-function pick(k){const i=S.i,a=S.ans[i];if(done(i)||a.includes(k))return;clearTimeout(soon);audio();a.push(k);save();mark();if(!done(i))soon=setTimeout(()=>{if(S.screen==="exam"&&S.i===i&&!done(i))lesson(i,k)},1300);if(done(S.i)){celebrate(S.i);$("next").focus({preventScroll:true})}$("feedback").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"})}
-function result(){const t=total(),bad=Q.map((q,i)=>earned(i)?null:`<li>Problem ${i+1}, ${q.t.charAt(0).toLowerCase()+q.t.slice(1).replace("fV","FV")}<button class="mini" data-i="${i}">Watch the lesson</button></li>`).filter(Boolean);
+function pick(k){const i=S.i,a=S.ans[i];if(done(i)||a.includes(k))return;audio();a.push(k);save();mark();if(done(S.i)){celebrate(S.i);$("next").focus({preventScroll:true})}$("feedback").scrollIntoView({block:"nearest",behavior:calm.matches?"auto":"smooth"})}
+function result(){const t=total(),bad=Q.map((q,i)=>earned(i)?null:`<li>Problem ${i+1}, ${q.t.charAt(0).toLowerCase()+q.t.slice(1).replace("fV","FV")}<button class="mini" data-i="${i}">Watch the video</button></li>`).filter(Boolean);
  $("verdict").textContent=t>=90?"Top of the nice list":t>=70?"On the nice list":"Santa has questions";
  $("total").textContent=t;$("note").textContent=t===100?"A perfect score. Professor Tucker has nothing left to teach you.":t>=70?"Strong work. Go over the ones you missed before the exam.":"Office hours with Professor Tucker are now mandatory.";
  $("missTitle").textContent=bad.length?"Go over these":"";$("miss").innerHTML=bad.join("");$("copied").textContent="";$("miss").onclick=e=>{const b=e.target.closest("[data-i]");if(b)lesson(+b.dataset.i)};
@@ -621,14 +621,14 @@ function result(){const t=total(),bad=Q.map((q,i)=>earned(i)?null:`<li>Problem $
  $("tree").setAttribute("aria-label",`Christmas tree with ${10-bad.length} of 10 ornaments lit`);
  $("tree").innerHTML=tree(200,452,400,"#1b7a56","#125a3f","#fffaf0")+`<path d="M200 18l9 21 23 2-17 15 5 22-20-12-20 12 5-22-17-15 23-2z" fill="#f2bf5a"/>`+O.map(([x,y],i)=>{const on=earned(i)>0;return`<g><circle cx="${x}" cy="${y}" r="17" fill="${on?["#d3283a","#f2bf5a","#fffaf0"][i%3]:"#0b3a2a"}" stroke="${on?"none":"#7fa695"}" stroke-width="2" ${on?"":'stroke-dasharray="4 4"'}/>${on?`<circle cx="${x-6}" cy="${y-6}" r="4" fill="#fff" opacity=".75"/>`:""}<text x="${x}" y="${y+5.5}" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="800" font-size="15" fill="${on?i%3?"#17201b":"#fff":"#a9c6b8"}">${i+1}</text></g>`}).join("")}
 
-/* the lesson: it plays by itself after a wrong answer. these little sounds are made live */
-let ac,out,grain,soon=0;
+/* the video: a button for it shows up only after a miss, and it never plays on its own. these little sounds are made live */
+let ac,out,grain;
 function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=.8;out.connect(ac.destination)}if(ac.state!=="running")ac.resume()}catch{}}
 function tone(f,{t=0,d=.18,v=.25,type="triangle"}={}){if(!ac||quiet)return;const s=ac.currentTime+t,a=ac.createOscillator(),g=ac.createGain();a.type=type;a.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.006);g.gain.exponentialRampToValueAtTime(.0008,s+d);a.connect(g);g.connect(out);a.start(s);a.stop(s+d+.03)}
 function hiss(d,lo,hi,v){if(!ac||quiet)return;if(!grain){grain=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const x=grain.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1}const s=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=grain;f.type="bandpass";f.frequency.setValueAtTime(lo,s);f.frequency.exponentialRampToValueAtTime(hi,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d);n.connect(f);f.connect(g);g.connect(out);n.start(s,Math.random()*.3,d+.05)}
 const note=n=>523.25*2**([0,2,4,7,9][n%5]/12+Math.floor(n/5));
 const teach=Lesson({theme:THEME,prof:"professor-box.webp",hey:"",audio,sfx:{key(){tone(1700,{d:.025,v:.07,type:"square"})},whoosh(){hiss(.3,480,2300,.07)},step(i){tone(note(Math.min(i,9)),{d:.24,v:.1})},win(){[0,2,4,5].forEach((k,i)=>tone(note(k),{t:i*.09,d:.34,v:.13}))},no(){tone(233,{d:.12,v:.1,type:"sine"});tone(196,{t:.1,d:.2,v:.1,type:"sine"})}}});
-function lesson(i,k){clearTimeout(soon);audio();const l=lessonFor(Q[i],k,i);if(k!==undefined)l.done=()=>{$("stem").scrollIntoView({block:"center",behavior:calm.matches?"auto":"smooth"});$("choices").querySelector("button:not(:disabled)")?.focus({preventScroll:true})};teach.open(l)}
+function lesson(i,k){audio();const l=lessonFor(Q[i],k,i);if(k!==undefined)l.done=()=>{$("stem").scrollIntoView({block:"center",behavior:calm.matches?"auto":"smooth"});$("choices").querySelector("button:not(:disabled)")?.focus({preventScroll:true})};teach.open(l)}
 
 /* opening the present: the lid lifts, light spills out, he peeks, then rises */
 const wait=ms=>new Promise(r=>setTimeout(r,ms)), rnd=(a,b)=>a+Math.random()*(b-a);
